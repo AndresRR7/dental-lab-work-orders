@@ -1,0 +1,15 @@
+{% extends "orders/base.html" %}
+{% block title %}{% if object %}Editar {{ object.folio }}{% else %}Nueva orden{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if object %}Editar {{ object.folio }}{% else %}Nueva orden de trabajo{% endif %}</h1>
+<form method="post" class="card form-grid">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for f in form %}
+    <p class="{% if f.name == 'notes' %}full{% endif %}"><label>{{ f.label }}<br>{{ f }}</label>
+    {% if f.help_text %}<br><span class="muted small">{{ f.help_text }}</span>{% endif %}
+    {% for e in f.errors %}<br><span class="error">{{ e }}</span>{% endfor %}</p>
+  {% endfor %}
+  <p class="full"><button type="submit">Guardar</button> <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'order_list' %}{% endif %}">Cancelar</a></p>
+</form>
+{% endblock %}

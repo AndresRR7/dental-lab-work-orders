@@ -1,0 +1,49 @@
+{% extends "orders/base.html" %}
+{% block title %}{{ order.folio }}{% endblock %}
+{% block content %}
+<div class="row">
+  <h1>{{ order.folio }} {% include "orders/_status.html" with o=order %}</h1>
+  <div>{% if can_edit %}<a class="btn secondary" href="{% url 'order_update' order.pk %}">Editar</a>{% endif %}
+  <a href="{% url 'order_list' %}">← Volver</a></div>
+</div>
+<div class="cols">
+<section class="card">
+  <dl>
+    <dt>Clínica</dt><dd>{{ order.clinic }}</dd>
+    <dt>Referencia del caso</dt><dd>{{ order.case_ref }}</dd>
+    <dt>Trabajo</dt><dd>{{ order.get_work_type_display }} · {{ order.get_material_display }}</dd>
+    <dt>Piezas</dt><dd>{{ order.teeth|default:"—" }}</dd>
+    <dt>Color</dt><dd>{{ order.shade|default:"—" }}</dd>
+    <dt>Unidades</dt><dd>{{ order.units }}</dd>
+    <dt>Recepción</dt><dd>{{ order.received_date|date:"d/m/Y" }}</dd>
+    <dt>Entrega prometida</dt><dd>{{ order.due_date|date:"d/m/Y" }}</dd>
+    <dt>Entrega real</dt><dd>{{ order.delivered_date|date:"d/m/Y"|default:"—" }}</dd>
+    <dt>Técnico</dt><dd>{{ order.technician|default:"Sin asignar" }}</dd>
+    <dt>Precio</dt><dd>${{ order.price }} MXN</dd>
+    <dt>Registró</dt><dd>{{ order.created_by|default:"—" }}</dd>
+    <dt>Notas</dt><dd>{{ order.notes|default:"—"|linebreaksbr }}</dd>
+  </dl>
+</section>
+<section>
+  <div class="card">
+    <h2>Cambiar estatus</h2>
+    {% if status_form.fields.new_status.choices %}
+    <form method="post" action="{% url 'order_status' order.pk %}">
+      {% csrf_token %}
+      <p>{{ status_form.new_status }}</p>
+      <p>{{ status_form.note }}</p>
+      <button type="submit">Guardar cambio</button>
+    </form>
+    {% else %}<p class="muted">Esta orden está cancelada y ya no cambia de estatus.</p>{% endif %}
+  </div>
+  <h2>Historial</h2>
+  <table><tr><th>Fecha</th><th>Cambio</th><th>Usuario</th><th>Nota</th></tr>
+  {% for h in history %}<tr>
+    <td>{{ h.created_at|date:"d/m/Y H:i" }}</td>
+    <td>{% if h.from_status %}{{ h.get_from_status_display }} → {% endif %}{{ h.get_to_status_display }}</td>
+    <td>{{ h.changed_by|default:"—" }}</td><td>{{ h.note }}</td>
+  </tr>{% empty %}<tr><td colspan="4">Sin historial.</td></tr>{% endfor %}
+  </table>
+</section>
+</div>
+{% endblock %}

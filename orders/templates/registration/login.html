@@ -1,0 +1,17 @@
+{% extends "orders/base.html" %}
+{% block title %}Entrar{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Entrar</h1>
+  {% if form.errors %}<p class="error">Usuario o contraseña incorrectos.</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% for field in form %}
+      <p><label>{{ field.label }}<br>{{ field }}</label></p>
+    {% endfor %}
+    <button type="submit">Entrar</button>
+  </form>
+  <p class="muted small">Usuarios de demostración: <code>recepcion</code>, <code>tecnico</code>, <code>admin</code>. Las contraseñas están en el README.</p>
+</div>
+{% endblock %}

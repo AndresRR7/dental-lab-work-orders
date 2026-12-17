@@ -1,0 +1,29 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Órdenes de trabajo{% endblock %} · Laboratorio Dental Demo</title>
+  <link rel="stylesheet" href="{% static 'orders/style.css' %}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{% url 'dashboard' %}">Laboratorio Dental Demo</a>
+  {% if user.is_authenticated %}
+  <nav>
+    <a href="{% url 'dashboard' %}">Tablero</a>
+    <a href="{% url 'order_list' %}">Órdenes</a>
+    <a href="/api/">API</a>
+    {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+    <span class="user">{{ user.username }}</span>
+    <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button class="link">Salir</button></form>
+  </nav>
+  {% endif %}
+</header>
+<main>
+  {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer>Proyecto de portafolio con <strong>datos sintéticos</strong>. Ninguna clínica, caso o persona es real.</footer>
+</body>
+</html>

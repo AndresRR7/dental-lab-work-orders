@@ -1,0 +1,33 @@
+{% extends "orders/base.html" %}
+{% block title %}Órdenes{% endblock %}
+{% block content %}
+<div class="row">
+  <h1>Órdenes de trabajo</h1>
+  <div>
+    <a class="btn secondary" href="{% url 'order_export' %}{% if querystring %}?{{ querystring }}{% endif %}">Exportar CSV</a>
+    {% if can_edit %}<a class="btn" href="{% url 'order_create' %}">Nueva orden</a>{% endif %}
+  </div>
+</div>
+<form method="get" class="filters">
+  {% for f in filter_form %}<label>{{ f.label }}<br>{{ f }}</label>{% endfor %}
+  <button type="submit">Filtrar</button>
+  <a href="{% url 'order_list' %}">Limpiar</a>
+</form>
+<p class="muted">{{ paginator.count }} órdenes</p>
+<table>
+  <tr><th>Folio</th><th>Clínica</th><th>Caso</th><th>Trabajo</th><th>Material</th><th>Recepción</th><th>Prometida</th><th>Estatus</th><th>Técnico</th></tr>
+  {% for o in orders %}
+  <tr>
+    <td><a href="{{ o.get_absolute_url }}">{{ o.folio }}</a></td><td>{{ o.clinic }}</td><td>{{ o.case_ref }}</td>
+    <td>{{ o.get_work_type_display }}</td><td>{{ o.get_material_display }}</td>
+    <td>{{ o.received_date|date:"d/m/Y" }}</td><td>{{ o.due_date|date:"d/m/Y" }}</td>
+    <td>{% include "orders/_status.html" %}</td><td>{{ o.technician|default:"—" }}</td>
+  </tr>
+  {% empty %}<tr><td colspan="9">No hay órdenes con esos filtros.</td></tr>{% endfor %}
+</table>
+<div class="pager">
+  {% if page_obj.has_previous %}<a href="?{{ querystring }}&page={{ page_obj.previous_page_number }}">← Anterior</a>{% endif %}
+  <span>Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?{{ querystring }}&page={{ page_obj.next_page_number }}">Siguiente →</a>{% endif %}
+</div>
+{% endblock %}

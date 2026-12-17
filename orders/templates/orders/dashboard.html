@@ -1,0 +1,46 @@
+{% extends "orders/base.html" %}
+{% block title %}Tablero{% endblock %}
+{% block content %}
+<h1>Tablero del laboratorio</h1>
+<p class="muted">Hoy es {{ today|date:"d/m/Y" }}</p>
+<div class="kpis">
+  <div class="kpi"><span class="n">{{ open_count }}</span><span>Órdenes abiertas</span></div>
+  <div class="kpi danger"><span class="n">{{ overdue|length }}</span><span>Atrasadas</span></div>
+  <div class="kpi warn"><span class="n">{{ due_soon|length }}</span><span>Vencen en 2 días</span></div>
+  <div class="kpi"><span class="n">{{ delivered_month }}</span><span>Entregadas este mes</span></div>
+  <div class="kpi"><span class="n">{{ on_time_month }}</span><span>De ellas, a tiempo</span></div>
+  <div class="kpi"><span class="n">${{ revenue_month|floatformat:0 }}</span><span>Facturado entregado del mes</span></div>
+</div>
+
+<div class="cols">
+<section>
+  <h2>Atrasadas</h2>
+  {% if overdue %}
+  <table><tr><th>Folio</th><th>Clínica</th><th>Trabajo</th><th>Prometida</th><th>Estatus</th><th>Técnico</th></tr>
+  {% for o in overdue %}<tr><td><a href="{{ o.get_absolute_url }}">{{ o.folio }}</a></td><td>{{ o.clinic }}</td><td>{{ o.get_work_type_display }}</td><td>{{ o.due_date|date:"d/m/Y" }}</td><td>{% include "orders/_status.html" %}</td><td>{{ o.technician|default:"—" }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p>No hay órdenes atrasadas.</p>{% endif %}
+</section>
+<section>
+  <h2>Vencen pronto</h2>
+  {% if due_soon %}
+  <table><tr><th>Folio</th><th>Clínica</th><th>Prometida</th><th>Estatus</th></tr>
+  {% for o in due_soon %}<tr><td><a href="{{ o.get_absolute_url }}">{{ o.folio }}</a></td><td>{{ o.clinic }}</td><td>{{ o.due_date|date:"d/m/Y" }}</td><td>{% include "orders/_status.html" %}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p>Nada vence en los próximos 2 días.</p>{% endif %}
+</section>
+</div>
+
+<div class="cols">
+<section>
+  <h2>Por estatus</h2>
+  <table>{% for label, n in by_status %}<tr><td>{{ label }}</td><td class="num">{{ n }}</td></tr>{% endfor %}</table>
+</section>
+<section>
+  <h2>Carga por técnico</h2>
+  <table><tr><th>Técnico</th><th>Abiertas</th><th>Atrasadas</th></tr>
+  {% for t in by_technician %}<tr><td>{{ t.name }}</td><td class="num">{{ t.open_orders }}</td><td class="num">{{ t.overdue_orders }}</td></tr>{% endfor %}
+  </table>
+</section>
+</div>
+{% endblock %}
